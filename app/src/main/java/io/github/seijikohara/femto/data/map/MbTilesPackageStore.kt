@@ -97,7 +97,9 @@ internal class MbTilesPackageStore(
     fun activePackageId(): String? {
         val id = runCatching { File(packageDirectory, ACTIVE_FILE).readText().trim() }
             .getOrNull()
-            ?.takeIf { value -> runCatching { UUID.fromString(value).toString() == value }.getOrDefault(false) }
+            ?.takeIf { value ->
+                runCatching { UUID.fromString(value).toString() == value }.getOrDefault(false)
+            }
         MbTilesPackageSelection.update(id)
         return id
     }
@@ -105,7 +107,9 @@ internal class MbTilesPackageStore(
     fun packageInfoBlocking(id: String): MbTilesPackage? {
         val safeId = runCatching { UUID.fromString(id).toString() }.getOrNull() ?: return null
         val file = File(packageDirectory, "$safeId.$FILE_EXTENSION")
-        return runCatching { readAndValidate(file, file.nameWithoutExtension).copy(id = safeId, fileName = file.name) }
+        return runCatching {
+            readAndValidate(file, file.nameWithoutExtension).copy(id = safeId, fileName = file.name)
+        }
             .getOrNull()
     }
 
@@ -119,7 +123,8 @@ internal class MbTilesPackageStore(
             ?: return@withContext false
         val packageFile = File(packageDirectory, "$safeId.$FILE_EXTENSION")
         if (!packageFile.isFile) return@withContext false
-        val metadata = runCatching { readAndValidate(packageFile, packageFile.nameWithoutExtension) }.getOrNull()
+        val metadata =
+            runCatching { readAndValidate(packageFile, packageFile.nameWithoutExtension) }.getOrNull()
             ?: return@withContext false
         if (metadata.format !in RASTER_FORMATS) return@withContext false
         packageDirectory.mkdirs()
@@ -154,7 +159,9 @@ internal class MbTilesPackageStore(
                 SQLiteDatabase.OPEN_READONLY or SQLiteDatabase.NO_LOCALIZED_COLLATORS,
             ).use { database ->
                 val scheme =
-                    database.rawQuery("SELECT value FROM metadata WHERE name = 'scheme'", null).use { cursor ->
+                    database
+                        .rawQuery("SELECT value FROM metadata WHERE name = 'scheme'", null)
+                        .use { cursor ->
                     if (cursor.moveToFirst()) cursor.getString(0)?.lowercase() else null
                 }
                 val row = if (scheme == "xyz") y else tileCountAtZoom.toInt() - 1 - y
@@ -166,7 +173,9 @@ internal class MbTilesPackageStore(
                     val bytes = cursor.getBlob(0)
                     if (bytes.isEmpty()) return@use null
                     val format =
-                        database.rawQuery("SELECT value FROM metadata WHERE name = 'format'", null).use { meta ->
+                        database
+                            .rawQuery("SELECT value FROM metadata WHERE name = 'format'", null)
+                            .use { meta ->
                         if (meta.moveToFirst()) meta.getString(0)?.lowercase() else null
                     }
                     MbTilesTile(bytes, format?.let(::tileMimeType) ?: "application/octet-stream")
