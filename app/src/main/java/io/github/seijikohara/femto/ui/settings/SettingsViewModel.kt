@@ -160,8 +160,7 @@ internal class SettingsViewModel(
                             packages = packages,
                             activeId = store.activePackageId(),
                         )
-                }
-                .onFailure { error ->
+                }.onFailure { error ->
                     offlineMapUi.value = offlineMapUi.value.copy(busy = false, error = error.message)
                 }
         }
@@ -346,7 +345,9 @@ internal class SettingsViewModel(
         // Each branch is a single suspending write; launch once and dispatch.
         viewModelScope.launch {
             when (action) {
-                SettingsAction.PickOfflineMapPackage -> Unit
+                SettingsAction.PickOfflineMapPackage -> {
+                    Unit
+                }
 
                 is SettingsAction.ImportOfflineMapPackage -> {
                     val store = mbTilesStore
@@ -373,7 +374,9 @@ internal class SettingsViewModel(
                     refreshOfflineMaps()
                 }
 
-                SettingsAction.RefreshOfflineMapPackages -> refreshOfflineMaps()
+                SettingsAction.RefreshOfflineMapPackages -> {
+                    refreshOfflineMaps()
+                }
 
                 is SettingsAction.SetThemeMode -> {
                     displayPreferences.setThemeMode(action.value)
