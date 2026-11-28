@@ -164,7 +164,8 @@ internal class MbTilesPackageStore(
                     if (!cursor.moveToFirst() || cursor.isNull(0)) return@use null
                     val bytes = cursor.getBlob(0)
                     if (bytes.isEmpty()) return@use null
-                    val format = database.rawQuery("SELECT value FROM metadata WHERE name = 'format'", null).use { meta ->
+                    val format =
+                        database.rawQuery("SELECT value FROM metadata WHERE name = 'format'", null).use { meta ->
                         if (meta.moveToFirst()) meta.getString(0)?.lowercase() else null
                     }
                     MbTilesTile(bytes, format?.let(::tileMimeType) ?: "application/octet-stream")
