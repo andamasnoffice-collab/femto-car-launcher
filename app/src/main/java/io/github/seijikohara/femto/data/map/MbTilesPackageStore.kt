@@ -153,7 +153,8 @@ internal class MbTilesPackageStore(
                 null,
                 SQLiteDatabase.OPEN_READONLY or SQLiteDatabase.NO_LOCALIZED_COLLATORS,
             ).use { database ->
-                val scheme = database.rawQuery("SELECT value FROM metadata WHERE name = 'scheme'", null).use { cursor ->
+                val scheme =
+                    database.rawQuery("SELECT value FROM metadata WHERE name = 'scheme'", null).use { cursor ->
                     if (cursor.moveToFirst()) cursor.getString(0)?.lowercase() else null
                 }
                 val row = if (scheme == "xyz") y else tileCountAtZoom.toInt() - 1 - y
